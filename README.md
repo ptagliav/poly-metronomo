@@ -8,17 +8,21 @@ Designed for musicians, drummers, and percussionists practicing complex polyrhyt
 
 ## Download & Quick Start
 
-Pre-built binaries for **Linux (x86_64)**, **Windows (x86_64)**, **macOS**, and **Raspberry Pi (ARM64)** are available on the [Releases](https://github.com/ptagliav/poly-metronomo/releases/latest) page.
+Pre-built installers and binaries for **Linux**, **Windows**, **macOS**, and **Raspberry Pi** are available on the [Releases](https://github.com) page.
 
-
-* **Windows:** Download `polym-windows-x86_64.exe` and double-click to run.
-* **Linux / Raspberry Pi:** Download `polym-linux-x86_64` or `polym-raspberry-pi-arm64`, make it executable, and run it from the terminal:
+* **Linux / Raspberry Pi (`.deb` installer — Recommended):** Download `polym-linux-amd64.deb` (x86_64 PC) or `polym-raspberry-pi-arm64.deb` (Raspberry Pi) and install it with:
+  ```bash
+  sudo apt install ./polym-*.deb
+  ```
+  This automatically installs all required dependencies (`GTK3`, `espeak-ng`) and adds **Polym** to your Applications menu.
+* **Linux / Raspberry Pi (Standalone binary):** Alternatively, download `polym-linux-x86_64` or `polym-raspberry-pi-arm64`, make it executable, and run it:
   ```bash
   chmod +x polym-*
   ./polym-*
   ```
-  *(Requires `libgtk-3-0` and `espeak-ng` installed on your system).*
+* **Windows:** Download `polym-windows-x86_64.exe` and double-click to run.
 * **macOS:** Download `polym-macos`, make it executable (`chmod +x polym-macos`), and run it (requires `gtk+3` and `espeak-ng` installed via Homebrew).
+
 
 ---
 
