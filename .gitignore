@@ -1,6 +1,5 @@
 *.o
 polym
 polym.exe
-miniaudio.h
 aggiusta-identazione.sh
 .clang-format
