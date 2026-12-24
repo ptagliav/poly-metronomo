@@ -8,7 +8,7 @@ Designed for musicians, drummers, and percussionists practicing complex polyrhyt
 
 ## Download & Quick Start
 
-Pre-built installers and binaries for **Linux**, **Windows**, **macOS**, and **Raspberry Pi** are available on the [Releases](https://github.com) page.
+Pre-built installers and binaries for **Linux**, **Windows**, **macOS**, and **Raspberry Pi** are available on the [Releases](https://github.com/ptagliav/poly-metronomo/releases) page.
 
 * **Linux / Raspberry Pi (`.deb` installer — Recommended):** Download `polym-linux-amd64.deb` (x86_64 PC) or `polym-raspberry-pi-arm64.deb` (Raspberry Pi) and install it with:
   ```bash
