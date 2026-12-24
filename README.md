@@ -5,21 +5,22 @@
 Designed for musicians, drummers, and percussionists practicing complex polyrhythms and odd time signatures, it combines a 64-bit integer sample-accurate audio engine with interactive polygonal/linear visualizations and bilingual voice counting (Italian & English).
 
 ---
-## Download e Installazione
 
-Puoi scaricare gli eseguibili precompilati per **Linux**, **Windows**, **macOS** e **Raspberry Pi (ARM64)** direttamente dalla pagina delle [Releases](https://github.com).
+## Download & Quick Start
 
-### Avvio rapido
-* **Windows:** scarica `polym-windows-x86_64.exe` e avvialo con doppio clic.
-* **Linux / Raspberry Pi:** scarica il file corrispondente (`polym-linux-x86_64` o `polym-raspberry-pi-arm64`), rendilo eseguibile e avvialo da terminale:
+Pre-built binaries for **Linux (x86_64)**, **Windows (x86_64)**, **macOS**, and **Raspberry Pi (ARM64)** are available on the [Releases](https://github.com) page.
+
+* **Windows:** Download `polym-windows-x86_64.exe` and double-click to run.
+* **Linux / Raspberry Pi:** Download `polym-linux-x86_64` or `polym-raspberry-pi-arm64`, make it executable, and run it from the terminal:
   ```bash
   chmod +x polym-*
   ./polym-*
   ```
-  *(Assicurati di avere installato `libgtk-3-0` ed `espeak-ng` sul sistema).*
-* **macOS:** scarica `polym-macos`, rendilo eseguibile da terminale con `chmod +x polym-macos` e avvialo (richiede `gtk+3` ed `espeak-ng` installati via Homebrew).
+  *(Requires `libgtk-3-0` and `espeak-ng` installed on your system).*
+* **macOS:** Download `polym-macos`, make it executable (`chmod +x polym-macos`), and run it (requires `gtk+3` and `espeak-ng` installed via Homebrew).
 
 ---
+
 ## Features
 
 * **Cross-Platform Audio Engine (`miniaudio`):** Uses a 64-bit integer master cycle clock (`44.1 kHz`) for zero drift and sub-millisecond synchronization across **Linux** (PulseAudio/ALSA/JACK), **Windows** (WASAPI/DirectSound/WinMM), and **macOS** (CoreAudio).
@@ -53,17 +54,7 @@ Puoi scaricare gli eseguibili precompilati per **Linux**, **Windows**, **macOS**
 
 ---
 
-## Prerequisites
-
-Before compiling, download the single-header [miniaudio.h](https://githubusercontent.com/mackron/miniaudio/master/miniaudio.h) library into the root folder of the project:
-
-```bash
-wget -O miniaudio.h https://githubusercontent.com/mackron/miniaudio/master/miniaudio.h
-```
-
----
-
-## Build & Installation
+## Build from Source
 
 ### 🐧 Linux (Debian / Ubuntu / Raspberry Pi OS)
 
@@ -123,6 +114,8 @@ wget -O miniaudio.h https://githubusercontent.com/mackron/miniaudio/master/minia
   make uninstall
   ```
 
+---
+![Polym Screenshot](screenshot.png)
 ---
 
 ## License
