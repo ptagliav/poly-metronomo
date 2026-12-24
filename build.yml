@@ -1,0 +1,91 @@
+name: Cross-Platform Build
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  pull_request:
+    branches: [ "main", "master" ]
+  workflow_dispatch:
+
+jobs:
+  build-linux:
+    name: Build Linux (Ubuntu)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential pkg-config libgtk-3-dev espeak-ng curl
+
+      - name: Download miniaudio.h
+        run: curl -sSL -o miniaudio.h https://githubusercontent.com
+
+      - name: Compile
+        run: make
+
+      - name: Upload Linux artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: polym-linux-x86_64
+          path: polym
+
+  build-windows:
+    name: Build Windows (MSYS2 UCRT64)
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup MSYS2
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          install: >-
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-pkgconf
+            mingw-w64-ucrt-x86_64-gtk3
+            mingw-w64-ucrt-x86_64-espeak-ng
+            make
+            curl
+
+      - name: Download miniaudio.h
+        run: curl -sSL -o miniaudio.h https://githubusercontent.com
+
+      - name: Compile
+        run: make
+
+      - name: Upload Windows artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: polym-windows-x86_64
+          path: polym.exe
+
+  build-macos:
+    name: Build macOS (Homebrew)
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: brew install gtk+3 pkg-config espeak-ng
+
+      - name: Download miniaudio.h
+        run: curl -sSL -o miniaudio.h https://githubusercontent.com
+
+      - name: Compile
+        run: make
+
+      - name: Upload macOS artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: polym-macos
+          path: polym
+
