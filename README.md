@@ -5,7 +5,21 @@
 Designed for musicians, drummers, and percussionists practicing complex polyrhythms and odd time signatures, it combines a 64-bit integer sample-accurate audio engine with interactive polygonal/linear visualizations and bilingual voice counting (Italian & English).
 
 ---
+## Download e Installazione
 
+Puoi scaricare gli eseguibili precompilati per **Linux**, **Windows**, **macOS** e **Raspberry Pi (ARM64)** direttamente dalla pagina delle [Releases](https://github.com).
+
+### Avvio rapido
+* **Windows:** scarica `polym-windows-x86_64.exe` e avvialo con doppio clic.
+* **Linux / Raspberry Pi:** scarica il file corrispondente (`polym-linux-x86_64` o `polym-raspberry-pi-arm64`), rendilo eseguibile e avvialo da terminale:
+  ```bash
+  chmod +x polym-*
+  ./polym-*
+  ```
+  *(Assicurati di avere installato `libgtk-3-0` ed `espeak-ng` sul sistema).*
+* **macOS:** scarica `polym-macos`, rendilo eseguibile da terminale con `chmod +x polym-macos` e avvialo (richiede `gtk+3` ed `espeak-ng` installati via Homebrew).
+
+---
 ## Features
 
 * **Cross-Platform Audio Engine (`miniaudio`):** Uses a 64-bit integer master cycle clock (`44.1 kHz`) for zero drift and sub-millisecond synchronization across **Linux** (PulseAudio/ALSA/JACK), **Windows** (WASAPI/DirectSound/WinMM), and **macOS** (CoreAudio).
