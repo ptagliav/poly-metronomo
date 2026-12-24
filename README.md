@@ -41,10 +41,10 @@ Designed for musicians, drummers, and percussionists practicing complex polyrhyt
 
 ## Prerequisites
 
-Before compiling, download the single-header [miniaudio.h](https://githubusercontent.com) library into the root folder of the project:
+Before compiling, download the single-header [miniaudio.h](https://https://githubusercontent.com/mackron/miniaudio/master/miniaudio.h) library into the root folder of the project:
 
 ```bash
-wget -O miniaudio.h https://githubusercontent.com
+wget -O miniaudio.h https://https://githubusercontent.com/mackron/miniaudio/master/miniaudio.h
 ```
 
 ---
