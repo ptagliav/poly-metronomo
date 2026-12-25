@@ -2,7 +2,7 @@
 Name=Polym
 Comment=Polimetronomo Vocale a 4 Tracce
 Exec=polym
-Icon=polym
+Icon=/usr/share/pixmaps/polym.png
 Terminal=false
 Type=Application
 Categories=AudioVideo;Audio;Music;
