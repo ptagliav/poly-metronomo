@@ -484,13 +484,13 @@ class MainActivity : AppCompatActivity() {
             this.adapter = adapter
             setSelection(trackSounds[track])
             onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
-                override fun onItemSelected(p: AdapterView<>?, v: View?, pos: Int, id: Long) {
+                override fun onItemSelected(p: AdapterView<*>?, v: View?, pos: Int, id: Long) {
                     if (trackSounds[track] != pos) {
                         trackSounds[track] = pos
                         syncTrack(track)
                     }
                 }
-                override fun onNothingSelected(p: AdapterView<>?) {}
+                override fun onNothingSelected(p: AdapterView<*>?) {}
             }
         }
         row1.addView(cb)

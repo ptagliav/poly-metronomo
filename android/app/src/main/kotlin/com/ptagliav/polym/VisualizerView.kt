@@ -56,7 +56,7 @@ class VisualizerView @JvmOverloads constructor(
         isFakeBoldText = true
     }
     private data class HitNode(val track: Int, val beat: Int, val x: Float, val y: Float, val r: Float)
-    private val hitNodes = mutableListOf()
+    private val hitNodes = mutableListOf<HitNode>()
     fun updateState(newState: FloatArray) {
         System.arraycopy(newState, 0, state, 0, state.size)
         invalidate()
