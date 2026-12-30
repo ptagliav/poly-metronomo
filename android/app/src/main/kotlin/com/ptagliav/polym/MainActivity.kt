@@ -1,6 +1,9 @@
 package com.ptagliav.polym
 
+import android.app.AlertDialog
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import android.content.res.Configuration
 import android.graphics.Color
 import android.graphics.Typeface
@@ -190,10 +193,17 @@ class MainActivity : AppCompatActivity() {
             layoutParams = LinearLayout.LayoutParams(0, dp(44), 0.7f)
         }
 
+        val btnAbout = makePillButton("?", Color.rgb(42, 48, 60), Color.rgb(180, 195, 215), 42) {
+            showCreditsDialog()
+        }.apply {
+            layoutParams = LinearLayout.LayoutParams(dp(44), dp(44)).apply { setMargins(dp(6), 0, 0, 0) }
+        }
+
         topBar.addView(btnStart)
         topBar.addView(btnTap)
         topBar.addView(btnView)
         topBar.addView(btnUiLang)
+        topBar.addView(btnAbout)
         rightCol.addView(topBar)
 
         // Barra BPM
@@ -735,6 +745,47 @@ class MainActivity : AppCompatActivity() {
             PolymEngine.nativeSetTrack(t, trackEnabled[t], trackSubs[t], trackSounds[t], trackVols[t])
         }
     }
+    private fun showCreditsDialog() {
+        val verName = try {
+            packageManager.getPackageInfo(packageName, 0).versionName ?: "1.2.8"
+        } catch (e: Exception) {
+            "1.2.8"
+        }
+
+        val title = if (uiEnglish) "About Polym v$verName" else "Informazioni su Polym v$verName"
+        val message = if (uiEnglish) {
+            "Sample-accurate 4-track vocal polymetronome.\n\n" +
+            "Author: Paolo Tagliavini (ptagliav)\n" +
+            "License: MIT Open Source\n\n" +
+            "Credits & Technologies:\n" +
+            "• Audio Engine: miniaudio (44.1 kHz 64-bit clock)\n" +
+            "• Native Core: C11 / Android NDK (JNI)\n" +
+            "• Voice Synthesis: Android TextToSpeech\n" +
+            "• Desktop Edition: GTK3, Cairo & libespeak-ng"
+        } else {
+            "Polimetronomo vocale a 4 tracce con precisione al singolo campione.\n\n" +
+            "Autore: Paolo Tagliavini (ptagliav)\n" +
+            "Licenza: MIT Open Source\n\n" +
+            "Crediti e Tecnologie:\n" +
+            "• Motore Audio: miniaudio (clock 44.1 kHz a 64-bit)\n" +
+            "• Core Nativo: C11 / Android NDK (JNI)\n" +
+            "• Sintesi Vocale: Android TextToSpeech\n" +
+            "• Edizione Desktop: GTK3, Cairo e libespeak-ng"
+        }
+
+        val closeText = if (uiEnglish) "Close" else "Chiudi"
+
+        AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+            .setTitle(title)
+            .setMessage(message)
+            .setPositiveButton(closeText, null)
+            .setNeutralButton("GitHub") { _, _ ->
+                val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com"))
+                startActivity(intent)
+            }
+            .show()
+    }
+
     override fun onDestroy() {
         uiHandler.removeCallbacks(frameRunnable)
         PolymEngine.shutdown()

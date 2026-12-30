@@ -127,3 +127,10 @@ Pre-built installers and binaries for **Linux**, **Windows**, **macOS**, and **R
 
 This project is open-source software released under the **MIT License**.
 
+## Credits & Acknowledgments
+
+- **Author:** Paolo Tagliavini ([ptagliav](https://github.com/ptagliav))
+- **Audio Engine:** [miniaudio](https://miniaud.io) by David Reid — single-file cross-platform audio playback library.
+- **Speech Synthesis:** [eSpeak NG](https://github.com/espeak-ng) (Desktop) & Android `TextToSpeech` API (Android).
+- **GUI & Graphics:** [GTK 3](https://gtk.org) & [Cairo](https://cairographics.org) (Desktop), Android Canvas & NDK/JNI (Android).
+
