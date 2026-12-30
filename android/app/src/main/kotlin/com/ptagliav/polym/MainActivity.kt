@@ -1,16 +1,20 @@
 package com.ptagliav.polym
 
 import android.content.Context
+import android.content.res.Configuration
 import android.graphics.Color
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
+import android.view.ViewGroup
 import android.view.WindowManager
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
-import android.widget.Button
 import android.widget.CheckBox
 import android.widget.LinearLayout
 import android.widget.ScrollView
@@ -22,17 +26,18 @@ import androidx.appcompat.app.AppCompatActivity
 class MainActivity : AppCompatActivity() {
 
     private lateinit var visualizer: VisualizerView
-    private lateinit var btnStart: Button
-    private lateinit var btnTap: Button
-    private lateinit var btnView: Button
-    private lateinit var btnUiLang: Button
+    private lateinit var btnStart: TextView
+    private lateinit var btnTap: TextView
+    private lateinit var btnView: TextView
+    private lateinit var btnUiLang: TextView
     private lateinit var tvBpm: TextView
     private lateinit var seekBpm: SeekBar
 
     private lateinit var cbVoice: CheckBox
     private lateinit var cbAnd: CheckBox
-    private lateinit var btnVoiceLang: Button
-    private lateinit var btnVoiceGender: Button
+    private lateinit var btnVoiceLang: TextView
+    private lateinit var btnVoiceGender: TextView
+    private lateinit var tvVoiceVol: TextView
 
     private lateinit var cbTrain: CheckBox
     private lateinit var tvTrainTarget: TextView
@@ -77,6 +82,40 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun dp(v: Int): Int =
+    TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v.toFloat(), resources.displayMetrics).toInt()
+
+    private fun makeCardBg(fillColor: Int, strokeColor: Int = Color.rgb(48, 54, 68)): GradientDrawable =
+    GradientDrawable().apply {
+        shape = GradientDrawable.RECTANGLE
+        cornerRadius = dp(12).toFloat()
+        setColor(fillColor)
+        setStroke(dp(1), strokeColor)
+    }
+
+    private fun makePillButton(
+        label: String,
+        bgColor: Int = Color.rgb(42, 48, 60),
+        textColor: Int = Color.WHITE,
+        minWidthDp: Int = 44,
+        onClick: (TextView) -> Unit
+    ): TextView {
+        return TextView(this).apply {
+            text = label
+            setTextColor(textColor)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+            typeface = Typeface.DEFAULT_BOLD
+            gravity = Gravity.CENTER
+            maxLines = 1
+            isSingleLine = true
+            minWidth = dp(minWidthDp)
+            minHeight = dp(42)
+            setPadding(dp(14), dp(8), dp(14), dp(8))
+            background = makeCardBg(bgColor, Color.rgb(66, 74, 92))
+            setOnClickListener { onClick(this) }
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
@@ -84,85 +123,114 @@ class MainActivity : AppCompatActivity() {
         PolymEngine.nativeInit()
         loadPrefs()
 
+        val isLandscape = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+
         val root = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setBackgroundColor(Color.rgb(16, 18, 22))
-            setPadding(24, 28, 24, 20)
+            orientation = if (isLandscape) LinearLayout.HORIZONTAL else LinearLayout.VERTICAL
+            setBackgroundColor(Color.rgb(14, 16, 21))
+            setPadding(dp(14), dp(14), dp(14), dp(14))
         }
 
+        // Pannello sinistro / superiore: Visualizer
         visualizer = VisualizerView(this).apply {
-            layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                0,
-                0.42f
-            )
+            layoutParams = if (isLandscape) {
+                LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 0.48f).apply {
+                    setMargins(0, 0, dp(12), 0)
+                }
+            } else {
+                LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 0.42f).apply {
+                    setMargins(0, 0, 0, dp(10))
+                }
+            }
         }
         root.addView(visualizer)
 
+        // Pannello destro / inferiore: Controlli
+        val rightCol = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutParams = if (isLandscape) {
+                LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 0.52f)
+            } else {
+                LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 0.58f)
+            }
+        }
+
+        // Barra superiore: START, TAP, VISTA, LINGUA
         val topBar = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(0, 14, 0, 6)
+            setPadding(0, 0, 0, dp(8))
         }
 
-        btnStart = Button(this).apply {
-            setTextColor(Color.WHITE)
-            setBackgroundColor(Color.rgb(46, 160, 67))
-            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1.2f)
-            setOnClickListener { toggleRun() }
+        btnStart = makePillButton("START", Color.rgb(35, 134, 54), Color.WHITE, 90) {
+            toggleRun()
+        }.apply {
+            layoutParams = LinearLayout.LayoutParams(0, dp(44), 1.3f).apply { setMargins(0, 0, dp(6), 0) }
         }
 
-        btnTap = Button(this).apply {
-            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 0.8f)
-            setOnClickListener { handleTapTempo() }
+        btnTap = makePillButton("TAP", Color.rgb(42, 48, 60), Color.WHITE, 64) {
+            handleTapTempo()
+        }.apply {
+            layoutParams = LinearLayout.LayoutParams(0, dp(44), 0.85f).apply { setMargins(0, 0, dp(6), 0) }
         }
 
-        btnView = Button(this).apply {
-            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1.0f)
-            setOnClickListener {
-                visualizer.circularMode = !visualizer.circularMode
-                visualizer.invalidate()
-                savePrefs()
-            }
+        btnView = makePillButton("VISTA", Color.rgb(42, 48, 60), Color.WHITE, 74) {
+            visualizer.circularMode = !visualizer.circularMode
+            visualizer.invalidate()
+            savePrefs()
+        }.apply {
+            layoutParams = LinearLayout.LayoutParams(0, dp(44), 0.95f).apply { setMargins(0, 0, dp(6), 0) }
         }
 
-        btnUiLang = Button(this).apply {
-            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 0.75f)
-            setOnClickListener {
-                uiEnglish = !uiEnglish
-                applyUiStrings()
-                savePrefs()
-            }
+        btnUiLang = makePillButton("IT", Color.rgb(42, 48, 60), Color.rgb(130, 195, 255), 56) {
+            uiEnglish = !uiEnglish
+            applyUiStrings()
+            savePrefs()
+        }.apply {
+            layoutParams = LinearLayout.LayoutParams(0, dp(44), 0.7f)
         }
 
         topBar.addView(btnStart)
         topBar.addView(btnTap)
         topBar.addView(btnView)
         topBar.addView(btnUiLang)
-        root.addView(topBar)
+        rightCol.addView(topBar)
 
-        val bpmBar = LinearLayout(this).apply {
+        // Barra BPM
+        val bpmCard = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(0, 4, 0, 10)
+            background = makeCardBg(Color.rgb(24, 28, 36))
+            setPadding(dp(10), dp(8), dp(10), dp(8))
+            val lp = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+            lp.setMargins(0, 0, 0, dp(8))
+            layoutParams = lp
         }
 
-        val btnMinus = Button(this).apply {
-            text = "-"
-            setOnClickListener { updateBpm(PolymEngine.nativeGetBpm() - 1) }
+        val btnMinus5 = makePillButton("-5", Color.rgb(38, 43, 54), Color.WHITE, 44) {
+            updateBpm(PolymEngine.nativeGetBpm() - 5)
+            savePrefs()
         }
-        val btnPlus = Button(this).apply {
-            text = "+"
-            setOnClickListener { updateBpm(PolymEngine.nativeGetBpm() + 1) }
+        val btnMinus = makePillButton("-", Color.rgb(46, 53, 66), Color.WHITE, 42) {
+            updateBpm(PolymEngine.nativeGetBpm() - 1)
+            savePrefs()
+        }.apply {
+            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, dp(40)).apply {
+                setMargins(dp(4), 0, 0, 0)
+            }
         }
+
         val startBpm = PolymEngine.nativeGetBpm()
         tvBpm = TextView(this).apply {
             text = "$startBpm BPM"
             setTextColor(Color.WHITE)
-            textSize = 18f
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 17f)
+            typeface = Typeface.DEFAULT_BOLD
             gravity = Gravity.CENTER
-            setPadding(14, 0, 14, 0)
+            minWidth = dp(92)
+            setPadding(dp(8), 0, dp(8), 0)
         }
+
         seekBpm = SeekBar(this).apply {
             max = 280
             progress = startBpm - 20
@@ -178,110 +246,129 @@ class MainActivity : AppCompatActivity() {
                 })
         }
 
-        bpmBar.addView(btnMinus)
-        bpmBar.addView(tvBpm)
-        bpmBar.addView(seekBpm)
-        bpmBar.addView(btnPlus)
-        root.addView(bpmBar)
-
+        val btnPlus = makePillButton("+", Color.rgb(46, 53, 66), Color.WHITE, 42) {
+            updateBpm(PolymEngine.nativeGetBpm() + 1)
+            savePrefs()
+        }.apply {
+            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, dp(40)).apply {
+                setMargins(0, 0, dp(4), 0)
+            }
+        }
+        val btnPlus5 = makePillButton("+5", Color.rgb(38, 43, 54), Color.WHITE, 44) {
+            updateBpm(PolymEngine.nativeGetBpm() + 5)
+            savePrefs()
+        }
+        bpmCard.addView(btnMinus5)
+        bpmCard.addView(btnMinus)
+        bpmCard.addView(tvBpm)
+        bpmCard.addView(seekBpm)
+        bpmCard.addView(btnPlus)
+        bpmCard.addView(btnPlus5)
+        rightCol.addView(bpmCard)
+        // Area scorrevole: Voce, Speed Trainer, 4 Tracce
         val scroll = ScrollView(this).apply {
-            layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                0,
-                0.58f
-            )
+            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f)
         }
         val controlsCol = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
         }
-
         controlsCol.addView(buildVoiceCard())
         controlsCol.addView(buildTrainingCard())
-
         for (t in 0 until 4) {
             controlsCol.addView(buildTrackCard(t))
         }
-
         scroll.addView(controlsCol)
-        root.addView(scroll)
+        rightCol.addView(scroll)
+        root.addView(rightCol)
         setContentView(root)
-
         applyUiStrings()
-
         PolymEngine.initTts(this) {
             PolymEngine.reloadVoicesAsync(this, voiceEnglish, voiceFemale) {}
         }
-
         uiHandler.post(frameRunnable)
     }
-
+    private fun styleCheckBox(cb: CheckBox, textColor: Int) {
+        cb.setTextColor(textColor)
+        cb.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
+        cb.typeface = Typeface.DEFAULT_BOLD
+        cb.buttonTintList = android.content.res.ColorStateList.valueOf(Color.rgb(90, 165, 255))
+    }
     private fun buildVoiceCard(): View {
         val card = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundColor(Color.rgb(28, 32, 40))
-            setPadding(20, 14, 20, 14)
-            val lp = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            )
-            lp.setMargins(0, 0, 0, 12)
+            background = makeCardBg(Color.rgb(24, 28, 36))
+            setPadding(dp(12), dp(10), dp(12), dp(10))
+            val lp = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+            lp.setMargins(0, 0, 0, dp(8))
             layoutParams = lp
         }
-
         val row1 = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
         }
-
         cbVoice = CheckBox(this).apply {
             isChecked = voiceEnabled
-            setTextColor(Color.WHITE)
+            styleCheckBox(this, Color.WHITE)
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
             setOnCheckedChangeListener { _, checked ->
                 voiceEnabled = checked
                 PolymEngine.nativeSetVoiceOptions(voiceEnabled, voiceAndEnabled, voiceVolume)
                 savePrefs()
             }
         }
-
         cbAnd = CheckBox(this).apply {
             isChecked = voiceAndEnabled
-            setTextColor(Color.WHITE)
+            styleCheckBox(this, Color.rgb(210, 218, 230))
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
             setOnCheckedChangeListener { _, checked ->
                 voiceAndEnabled = checked
                 PolymEngine.nativeSetVoiceOptions(voiceEnabled, voiceAndEnabled, voiceVolume)
                 savePrefs()
             }
         }
-        btnVoiceLang = Button(this).apply {
-            text = if (voiceEnglish) "EN" else "IT"
-            setOnClickListener {
-                voiceEnglish = !voiceEnglish
-                text = if (voiceEnglish) "EN" else "IT"
-                PolymEngine.reloadVoicesAsync(this@MainActivity, voiceEnglish, voiceFemale) {}
-                savePrefs()
+        btnVoiceLang = makePillButton(if (voiceEnglish) "EN" else "IT", Color.rgb(42, 48, 60), Color.WHITE, 52) { btn ->
+            voiceEnglish = !voiceEnglish
+            btn.text = if (voiceEnglish) "EN" else "IT"
+            PolymEngine.reloadVoicesAsync(this@MainActivity, voiceEnglish, voiceFemale) {}
+            savePrefs()
+        }.apply {
+            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, dp(38)).apply {
+                setMargins(dp(6), 0, dp(6), 0)
             }
         }
-        btnVoiceGender = Button(this).apply {
-            text = if (voiceFemale) "F" else "M"
-            setOnClickListener {
-                voiceFemale = !voiceFemale
-                text = if (voiceFemale) "F" else "M"
-                PolymEngine.reloadVoicesAsync(this@MainActivity, voiceEnglish, voiceFemale) {}
-                savePrefs()
-            }
+        btnVoiceGender = makePillButton(if (voiceFemale) "F" else "M", Color.rgb(42, 48, 60), Color.WHITE, 48) { btn ->
+            voiceFemale = !voiceFemale
+            btn.text = if (voiceFemale) "F" else "M"
+            PolymEngine.reloadVoicesAsync(this@MainActivity, voiceEnglish, voiceFemale) {}
+            savePrefs()
+        }.apply {
+            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, dp(38))
         }
         row1.addView(cbVoice)
         row1.addView(cbAnd)
         row1.addView(btnVoiceLang)
         row1.addView(btnVoiceGender)
         card.addView(row1)
+        val row2 = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(0, dp(6), 0, 0)
+        }
+        tvVoiceVol = TextView(this).apply {
+            text = "Vol: $voiceVolume%"
+            setTextColor(Color.rgb(180, 190, 205))
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+            minWidth = dp(76)
+        }
         val seekVol = SeekBar(this).apply {
             max = 150
             progress = voiceVolume
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
             setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
                     override fun onProgressChanged(sb: SeekBar?, p: Int, fromUser: Boolean) {
                         if (fromUser) {
                             voiceVolume = p
+                            tvVoiceVol.text = "Vol: $voiceVolume%"
                             PolymEngine.nativeSetVoiceOptions(voiceEnabled, voiceAndEnabled, voiceVolume)
                         }
                     }
@@ -291,19 +378,18 @@ class MainActivity : AppCompatActivity() {
                     }
                 })
         }
-        card.addView(seekVol)
+        row2.addView(tvVoiceVol)
+        row2.addView(seekVol)
+        card.addView(row2)
         return card
     }
     private fun buildTrainingCard(): View {
         val card = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundColor(Color.rgb(28, 32, 40))
-            setPadding(20, 14, 20, 14)
-            val lp = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            )
-            lp.setMargins(0, 0, 0, 12)
+            background = makeCardBg(Color.rgb(24, 28, 36))
+            setPadding(dp(12), dp(10), dp(12), dp(10))
+            val lp = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+            lp.setMargins(0, 0, 0, dp(8))
             layoutParams = lp
         }
         val row1 = LinearLayout(this).apply {
@@ -312,34 +398,32 @@ class MainActivity : AppCompatActivity() {
         }
         cbTrain = CheckBox(this).apply {
             isChecked = trainEnabled
-            setTextColor(Color.rgb(120, 200, 255))
+            styleCheckBox(this, Color.rgb(120, 200, 255))
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
             setOnCheckedChangeListener { _, checked ->
                 trainEnabled = checked
                 syncTraining()
             }
         }
-        val btnTargetMinus = Button(this).apply {
-            text = "-"
-            setOnClickListener {
-                if (trainTargetBpm > 30) {
-                    trainTargetBpm -= 5
-                    updateTrainLabels()
-                    syncTraining()
-                }
+        val btnTargetMinus = makePillButton("-", Color.rgb(42, 48, 60), Color.WHITE, 40) {
+            if (trainTargetBpm > 30) {
+                trainTargetBpm -= 5
+                updateTrainLabels()
+                syncTraining()
             }
         }
         tvTrainTarget = TextView(this).apply {
             setTextColor(Color.WHITE)
-            setPadding(8, 0, 8, 0)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+            typeface = Typeface.DEFAULT_BOLD
+            gravity = Gravity.CENTER
+            setPadding(dp(8), 0, dp(8), 0)
         }
-        val btnTargetPlus = Button(this).apply {
-            text = "+"
-            setOnClickListener {
-                if (trainTargetBpm < 300) {
-                    trainTargetBpm += 5
-                    updateTrainLabels()
-                    syncTraining()
-                }
+        val btnTargetPlus = makePillButton("+", Color.rgb(42, 48, 60), Color.WHITE, 40) {
+            if (trainTargetBpm < 300) {
+                trainTargetBpm += 5
+                updateTrainLabels()
+                syncTraining()
             }
         }
         row1.addView(cbTrain)
@@ -350,58 +434,55 @@ class MainActivity : AppCompatActivity() {
         val row2 = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
+            setPadding(0, dp(8), 0, 0)
         }
-        val btnStepMinus = Button(this).apply {
-            text = "-"
-            setOnClickListener {
-                if (trainStepBpm > 1) {
-                    trainStepBpm--
-                    updateTrainLabels()
-                    syncTraining()
-                }
+        val btnStepMinus = makePillButton("-", Color.rgb(42, 48, 60), Color.WHITE, 38) {
+            if (trainStepBpm > 1) {
+                trainStepBpm--
+                updateTrainLabels()
+                syncTraining()
             }
         }
         tvTrainStep = TextView(this).apply {
-            setTextColor(Color.WHITE)
-            setPadding(8, 0, 8, 0)
+            setTextColor(Color.rgb(210, 220, 235))
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+            gravity = Gravity.CENTER
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
         }
-        val btnStepPlus = Button(this).apply {
-            text = "+"
-            setOnClickListener {
-                if (trainStepBpm < 30) {
-                    trainStepBpm++
-                    updateTrainLabels()
-                    syncTraining()
-                }
+        val btnStepPlus = makePillButton("+", Color.rgb(42, 48, 60), Color.WHITE, 38) {
+            if (trainStepBpm < 30) {
+                trainStepBpm++
+                updateTrainLabels()
+                syncTraining()
             }
         }
-        val btnBarsMinus = Button(this).apply {
-            text = "-"
-            setOnClickListener {
-                if (trainBars > 1) {
-                    trainBars--
-                    updateTrainLabels()
-                    syncTraining()
-                }
+        val spacer = View(this).apply {
+            layoutParams = LinearLayout.LayoutParams(dp(12), 1)
+        }
+        val btnBarsMinus = makePillButton("-", Color.rgb(42, 48, 60), Color.WHITE, 38) {
+            if (trainBars > 1) {
+                trainBars--
+                updateTrainLabels()
+                syncTraining()
             }
         }
         tvTrainBars = TextView(this).apply {
-            setTextColor(Color.WHITE)
-            setPadding(8, 0, 8, 0)
+            setTextColor(Color.rgb(210, 220, 235))
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+            gravity = Gravity.CENTER
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
         }
-        val btnBarsPlus = Button(this).apply {
-            text = "+"
-            setOnClickListener {
-                if (trainBars < 32) {
-                    trainBars++
-                    updateTrainLabels()
-                    syncTraining()
-                }
+        val btnBarsPlus = makePillButton("+", Color.rgb(42, 48, 60), Color.WHITE, 38) {
+            if (trainBars < 32) {
+                trainBars++
+                updateTrainLabels()
+                syncTraining()
             }
         }
         row2.addView(btnStepMinus)
         row2.addView(tvTrainStep)
         row2.addView(btnStepPlus)
+        row2.addView(spacer)
         row2.addView(btnBarsMinus)
         row2.addView(tvTrainBars)
         row2.addView(btnBarsPlus)
@@ -411,8 +492,8 @@ class MainActivity : AppCompatActivity() {
     }
     private fun updateTrainLabels() {
         tvTrainTarget.text = if (uiEnglish) "Target: $trainTargetBpm" else "Obiettivo: $trainTargetBpm"
-        tvTrainStep.text = if (uiEnglish) "+$trainStepBpm BPM" else "+$trainStepBpm BPM"
-        tvTrainBars.text = if (uiEnglish) "/ $trainBars bars" else "/ $trainBars batt."
+        tvTrainStep.text = "+$trainStepBpm BPM"
+        tvTrainBars.text = if (uiEnglish) "every $trainBars bars" else "ogni $trainBars batt."
     }
     private fun syncTraining() {
         PolymEngine.nativeSetTraining(trainEnabled, trainTargetBpm, trainStepBpm, trainBars)
@@ -420,20 +501,17 @@ class MainActivity : AppCompatActivity() {
     }
     private fun buildTrackCard(track: Int): View {
         val trackColors = intArrayOf(
-            Color.rgb(230, 77, 77),
-            Color.rgb(64, 191, 115),
-            Color.rgb(64, 140, 242),
-            Color.rgb(242, 179, 51)
+            Color.rgb(235, 85, 85),
+            Color.rgb(70, 200, 120),
+            Color.rgb(75, 150, 245),
+            Color.rgb(245, 185, 55)
         )
         val card = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundColor(Color.rgb(28, 32, 40))
-            setPadding(20, 14, 20, 14)
-            val lp = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            )
-            lp.setMargins(0, 0, 0, 12)
+            background = makeCardBg(Color.rgb(24, 28, 36), trackColors[track])
+            setPadding(dp(12), dp(10), dp(12), dp(10))
+            val lp = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+            lp.setMargins(0, 0, 0, dp(8))
             layoutParams = lp
         }
         val row1 = LinearLayout(this).apply {
@@ -441,9 +519,11 @@ class MainActivity : AppCompatActivity() {
             gravity = Gravity.CENTER_VERTICAL
         }
         val cb = CheckBox(this).apply {
-            text = "T${track + 1}"
+            text = "Traccia ${track + 1}"
             isChecked = trackEnabled[track]
-            setTextColor(trackColors[track])
+            styleCheckBox(this, trackColors[track])
+            buttonTintList = android.content.res.ColorStateList.valueOf(trackColors[track])
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
             setOnCheckedChangeListener { _, isChecked ->
                 trackEnabled[track] = isChecked
                 syncTrack(track)
@@ -452,45 +532,62 @@ class MainActivity : AppCompatActivity() {
         val tvSubs = TextView(this).apply {
             text = "${trackSubs[track]}"
             setTextColor(Color.WHITE)
-            textSize = 16f
-            setPadding(16, 0, 16, 0)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 17f)
+            typeface = Typeface.DEFAULT_BOLD
+            gravity = Gravity.CENTER
+            minWidth = dp(34)
+            setPadding(dp(6), 0, dp(6), 0)
         }
-        val btnSubMinus = Button(this).apply {
-            text = "-"
-            setOnClickListener {
-                if (trackSubs[track] > 1) {
-                    trackSubs[track]--
-                    tvSubs.text = "${trackSubs[track]}"
-                    syncTrack(track)
-                }
+        val btnSubMinus = makePillButton("-", Color.rgb(42, 48, 60), Color.WHITE, 40) {
+            if (trackSubs[track] > 1) {
+                trackSubs[track]--
+                tvSubs.text = "${trackSubs[track]}"
+                syncTrack(track)
             }
         }
-        val btnSubPlus = Button(this).apply {
-            text = "+"
-            setOnClickListener {
-                if (trackSubs[track] < 16) {
-                    trackSubs[track]++
-                    tvSubs.text = "${trackSubs[track]}"
-                    syncTrack(track)
-                }
+        val btnSubPlus = makePillButton("+", Color.rgb(42, 48, 60), Color.WHITE, 40) {
+            if (trackSubs[track] < 16) {
+                trackSubs[track]++
+                tvSubs.text = "${trackSubs[track]}"
+                syncTrack(track)
             }
         }
         val spinnerSound = Spinner(this).apply {
-            val adapter = ArrayAdapter(
+            background = makeCardBg(Color.rgb(42, 48, 60))
+            setPadding(dp(8), 0, dp(8), 0)
+            layoutParams = LinearLayout.LayoutParams(dp(135), dp(40)).apply {
+                setMargins(dp(8), 0, 0, 0)
+            }
+            val adapter = object : ArrayAdapter(
                 this@MainActivity,
-                android.R.layout.simple_spinner_dropdown_item,
+                android.R.layout.simple_spinner_item,
                 soundNames
-            )
+            ) {
+                override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
+                    val v = super.getView(position, convertView, parent) as TextView
+                    v.setTextColor(Color.WHITE)
+                    v.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+                    v.typeface = Typeface.DEFAULT_BOLD
+                    return v
+                }
+                override fun getDropDownView(position: Int, convertView: View?, parent: ViewGroup): View {
+                    val v = super.getDropDownView(position, convertView, parent) as TextView
+                    v.setTextColor(Color.WHITE)
+                    v.setBackgroundColor(Color.rgb(32, 37, 48))
+                    v.setPadding(dp(14), dp(12), dp(14), dp(12))
+                    return v
+                }
+            }
             this.adapter = adapter
             setSelection(trackSounds[track])
             onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
-                override fun onItemSelected(p: AdapterView<*>?, v: View?, pos: Int, id: Long) {
+                override fun onItemSelected(p: AdapterView<>?, v: View?, pos: Int, id: Long) {
                     if (trackSounds[track] != pos) {
                         trackSounds[track] = pos
                         syncTrack(track)
                     }
                 }
-                override fun onNothingSelected(p: AdapterView<*>?) {}
+                override fun onNothingSelected(p: AdapterView<>?) {}
             }
         }
         row1.addView(cb)
@@ -499,13 +596,26 @@ class MainActivity : AppCompatActivity() {
         row1.addView(btnSubPlus)
         row1.addView(spinnerSound)
         card.addView(row1)
+        val row2 = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(0, dp(6), 0, 0)
+        }
+        val tvVol = TextView(this).apply {
+            text = "Vol: ${trackVols[track]}%"
+            setTextColor(Color.rgb(180, 190, 205))
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+            minWidth = dp(76)
+        }
         val seekVol = SeekBar(this).apply {
             max = 100
             progress = trackVols[track]
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
             setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
                     override fun onProgressChanged(sb: SeekBar?, p: Int, fromUser: Boolean) {
                         if (fromUser) {
                             trackVols[track] = p
+                            tvVol.text = "Vol: ${trackVols[track]}%"
                             PolymEngine.nativeSetTrack(
                                 track,
                                 trackEnabled[track],
@@ -521,7 +631,9 @@ class MainActivity : AppCompatActivity() {
                     }
                 })
         }
-        card.addView(seekVol)
+        row2.addView(tvVol)
+        row2.addView(seekVol)
+        card.addView(row2)
         return card
     }
     private fun syncTrack(track: Int) {
@@ -539,7 +651,7 @@ class MainActivity : AppCompatActivity() {
         btnStart.text = if (running) "STOP" else "START"
         btnTap.text = "TAP"
         btnView.text = if (uiEnglish) "VIEW" else "VISTA"
-        btnUiLang.text = if (uiEnglish) "UI: EN" else "UI: IT"
+        btnUiLang.text = if (uiEnglish) "EN" else "IT"
         cbVoice.text = if (uiEnglish) "Voice" else "Voce"
         cbAnd.text = if (uiEnglish) "+ and" else "+ e"
         cbTrain.text = if (uiEnglish) "Trainer" else "Training"
@@ -549,11 +661,11 @@ class MainActivity : AppCompatActivity() {
         if (PolymEngine.nativeIsRunning()) {
             PolymEngine.nativeStop()
             btnStart.text = "START"
-            btnStart.setBackgroundColor(Color.rgb(46, 160, 67))
+            btnStart.background = makeCardBg(Color.rgb(35, 134, 54), Color.rgb(65, 180, 90))
         } else {
             if (PolymEngine.nativeStart()) {
                 btnStart.text = "STOP"
-                btnStart.setBackgroundColor(Color.rgb(218, 54, 51))
+                btnStart.background = makeCardBg(Color.rgb(218, 54, 51), Color.rgb(245, 95, 90))
             }
         }
     }
