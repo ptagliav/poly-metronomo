@@ -1,4 +1,11 @@
 #define MINIAUDIO_IMPLEMENTATION
+#ifdef __ANDROID__
+#include <android/log.h>
+#define LOG_ERR(...) __android_log_print(ANDROID_LOG_ERROR, "PolymAudio", __VA_ARGS__)
+#else
+#define LOG_ERR(...) g_printerr(__VA_ARGS__)
+#endif
+
 #include "app.h"
 #include "miniaudio.h"
 #include <math.h>
@@ -274,12 +281,12 @@ bool audio_start(void) {
     config.periodSizeInFrames = BUFFER_FRAMES;
     config.dataCallback = data_callback;
     if (ma_device_init(NULL, &config, &audio_device) != MA_SUCCESS) {
-        g_printerr("Errore inizializzazione dispositivo audio\n");
+        LOG_ERR("Errore inizializzazione dispositivo audio\n");
         return false;
     }
     if (ma_device_start(&audio_device) != MA_SUCCESS) {
         ma_device_uninit(&audio_device);
-        g_printerr("Errore avvio stream audio\n");
+        LOG_ERR("Errore avvio stream audio\n");
         return false;
     }
     device_initialized = true;

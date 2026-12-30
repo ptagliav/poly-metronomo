@@ -1,7 +1,9 @@
 #ifndef APP_H
 #define APP_H
 
+#ifndef __ANDROID__
 #include <gtk/gtk.h>
+#endif
 #include <stdatomic.h>
 #include <stdbool.h>
 #include <stdint.h>
@@ -88,7 +90,9 @@ typedef struct {
 
     uint64_t cycle_pos;
     Track tracks[NUM_TRACKS];
+    #ifndef __ANDROID__
     GtkWidget *drawing_area;
+#endif
 
     VoiceClip numbers[MAX_SUBS];
     VoiceClip word_e;
@@ -104,12 +108,15 @@ void free_voices(void);
 bool audio_start(void);
 void audio_stop(void);
 
+#ifndef __ANDROID__
 /* visualizer.c */
 gboolean on_draw_visualizer(GtkWidget *widget, cairo_t *cr, gpointer data);
 gboolean on_visualizer_button_press(GtkWidget *widget, GdkEventButton *event, gpointer data);
 
 /* ui.c */
 void activate_ui(GtkApplication *gtk_app, gpointer user_data);
+
+#endif
 
 /* config.c */
 void load_config(void);
