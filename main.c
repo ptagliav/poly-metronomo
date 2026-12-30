@@ -22,8 +22,7 @@ int main(int argc, char **argv) {
     if (last_slash)
       *last_slash = '\0';
     char env_buf[MAX_PATH + 32];
-    snprintf(env_buf, sizeof(env_buf), "ESPEAK_DATA_PATH=%s\\espeak-ng-data",
-             exe_path);
+    snprintf(env_buf, sizeof(env_buf), "ESPEAK_DATA_PATH=%s", exe_path);
     _putenv(env_buf);
   }
 #endif

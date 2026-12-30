@@ -66,7 +66,7 @@ Pre-built installers and binaries for **Linux**, **Windows**, **macOS**, and **R
 1. **Install dependencies:**
    ```bash
    sudo apt update
-   sudo apt install build-essential pkg-config libgtk-3-dev espeak-ng
+   sudo apt install build-essential pkg-config libgtk-3-dev libespeak-ng-dev espeak-ng
    ```
 
 2. **Compile and install locally** (installs binary to `~/.local/bin/polym`, icon, and desktop entry):

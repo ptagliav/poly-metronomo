@@ -10,13 +10,15 @@ UNAME_S := $(shell uname -s)
 
 ifeq ($(OS),Windows_NT)
     TARGET = polym.exe
-    LDFLAGS = -mwindows -lm -lpthread
+    LDFLAGS = -mwindows -lespeak-ng -lm -lpthread
 else ifeq ($(UNAME_S),Darwin)
     TARGET = polym
-    LDFLAGS = -framework CoreAudio -framework AudioToolbox -framework CoreFoundation -lm -lpthread
+    HOMEBREW_PREFIX := $(shell brew --prefix 2>/dev/null || echo /opt/homebrew)
+    CFLAGS += -I$(HOMEBREW_PREFIX)/include
+    LDFLAGS = -L$(HOMEBREW_PREFIX)/lib -lespeak-ng -framework CoreAudio -framework AudioToolbox -framework CoreFoundation -lm -lpthread
 else
     TARGET = polym
-    LDFLAGS = -lm -lpthread -ldl
+    LDFLAGS = -lespeak-ng -lm -lpthread -ldl
 endif
 
 PREFIX = $(HOME)/.local
