@@ -86,13 +86,14 @@ jobs:
         run: make
       - name: Package Windows (Standalone Bundle)
         run: |
-          mkdir -p win_pkg/share/glib-2.0/schemas win_pkg/share/icons win_pkg/lib
+          mkdir -p win_pkg/share/glib-2.0/schemas win_pkg/share/icons win_pkg/lib win_pkg/etc
           cp polym.exe polym.png /ucrt64/bin/espeak-ng.exe /ucrt64/bin/gspawn-win64-helper*.exe win_pkg/
           cp /ucrt64/bin/libespeak-ng*.dll win_pkg/ 2>/dev/null || true
           for pass in 1 2; do
             ldd win_pkg/*.exe win_pkg/*.dll 2>/dev/null | awk '/\/ucrt64\/bin\// {print $3}' | sort -u | xargs -r cp -f -t win_pkg/ || true
           done
-          cp -r /ucrt64/share/espeak-ng-data win_pkg/share/ || true
+          cp -r /ucrt64/etc/fonts win_pkg/etc/ || true
+          cp -r /ucrt64/share/espeak-ng-data win_pkg/ || true
           cp /ucrt64/share/glib-2.0/schemas/*.xml win_pkg/share/glib-2.0/schemas/ 2>/dev/null || true
           glib-compile-schemas win_pkg/share/glib-2.0/schemas/ || true
           cp -r /ucrt64/lib/gdk-pixbuf-2.0 win_pkg/lib/ || true
