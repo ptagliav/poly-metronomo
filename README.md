@@ -20,7 +20,7 @@ Pre-built installers and binaries for **Linux**, **Windows**, **macOS**, and **R
   chmod +x polym-*
   ./polym-*
   ```
-* **Windows:** Download `polym-windows-x86_64.exe` and double-click to run.
+* **Windows:** Download `polym-windows-x86_64.zip`, extract the archive, and double-click `polym.exe` to run.
 * **macOS:** Download `polym-macos`, make it executable (`chmod +x polym-macos`), and run it (requires `gtk+3` and `espeak-ng` installed via Homebrew).
 
 

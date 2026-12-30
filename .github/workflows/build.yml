@@ -10,62 +10,68 @@ on:
 
 jobs:
   build-linux:
-    name: Build Linux (Ubuntu)
+    name: Build Linux (x86_64)
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
+      - uses: actions/checkout@v6
       - name: Install dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential pkg-config libgtk-3-dev espeak-ng curl
-
+          sudo apt-get install -y build-essential pkg-config libgtk-3-dev espeak-ng
       - name: Compile
         run: make && cp polym polym-linux-x86_64
-
-      - name: Build .deb package (amd64)
+      - name: Package .deb (amd64)
         run: |
-          VERSION=${GITHUB_REF_NAME#v}
-          [[ "$VERSION" =~ ^[0-9] ]] || VERSION="1.0.0"
-          mkdir -p pkg/DEBIAN pkg/usr/bin pkg/usr/share/applications pkg/usr/share/pixmaps pkg/usr/share/icons/hicolor/256x256/apps
-          cp polym pkg/usr/bin/polym
-          chmod 755 pkg/usr/bin/polym
-          cp polym.png pkg/usr/share/pixmaps/polym.png
-          cp polym.png pkg/usr/share/icons/hicolor/256x256/apps/polym.png
-          cp polym.desktop pkg/usr/share/applications/polym.desktop
-          cat <<EOF > pkg/DEBIAN/control
-          Package: polym
-          Version: $VERSION
-          Section: sound
-          Priority: optional
-          Architecture: amd64
-          Depends: libgtk-3-0t64 | libgtk-3-0, espeak-ng
-          Maintainer: ptagliav
-          Description: Sample-accurate 4-track vocal polymetronome
-          EOF
+          VER=${GITHUB_REF_NAME#v}; [[ "$VER" =~ ^[0-9] ]] || VER="1.1.0"
+          mkdir -p pkg/DEBIAN pkg/usr/bin pkg/usr/share/applications pkg/usr/share/icons/hicolor/256x256/apps
+          cp polym pkg/usr/bin/ && chmod 755 pkg/usr/bin/polym
+          cp polym.desktop pkg/usr/share/applications/
+          cp polym.png pkg/usr/share/icons/hicolor/256x256/apps/
+          printf "Package: polym\nVersion: %s\nSection: sound\nPriority: optional\nArchitecture: amd64\nDepends: libgtk-3-0t64 | libgtk-3-0, espeak-ng\nMaintainer: ptagliav\nDescription: Sample-accurate 4-track vocal polymetronome\n" "$VER" > pkg/DEBIAN/control
           dpkg-deb --root-owner-group --build pkg polym-linux-amd64.deb
-
-      - name: Upload Linux artifact
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
-          name: polym-linux-x86_64
+          name: linux-amd64
           path: |
             polym-linux-x86_64
             polym-linux-amd64.deb
 
+  build-raspberry-pi:
+    name: Build Raspberry Pi (ARM64)
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v6
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential pkg-config libgtk-3-dev espeak-ng
+      - name: Compile
+        run: make && cp polym polym-raspberry-pi-arm64
+      - name: Package .deb (arm64)
+        run: |
+          VER=${GITHUB_REF_NAME#v}; [[ "$VER" =~ ^[0-9] ]] || VER="1.1.0"
+          mkdir -p pkg/DEBIAN pkg/usr/bin pkg/usr/share/applications pkg/usr/share/icons/hicolor/256x256/apps
+          cp polym pkg/usr/bin/ && chmod 755 pkg/usr/bin/polym
+          cp polym.desktop pkg/usr/share/applications/
+          cp polym.png pkg/usr/share/icons/hicolor/256x256/apps/
+          printf "Package: polym\nVersion: %s\nSection: sound\nPriority: optional\nArchitecture: arm64\nDepends: libgtk-3-0t64 | libgtk-3-0, espeak-ng\nMaintainer: ptagliav\nDescription: Sample-accurate 4-track vocal polymetronome\n" "$VER" > pkg/DEBIAN/control
+          dpkg-deb --root-owner-group --build pkg polym-raspberry-pi-arm64.deb
+      - uses: actions/upload-artifact@v7
+        with:
+          name: rpi-arm64
+          path: |
+            polym-raspberry-pi-arm64
+            polym-raspberry-pi-arm64.deb
+
   build-windows:
-    name: Build Windows (MSYS2 UCRT64)
+    name: Build Windows (x86_64)
     runs-on: windows-latest
     defaults:
       run:
         shell: msys2 {0}
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Setup MSYS2
-        uses: msys2/setup-msys2@v2
+      - uses: actions/checkout@v6
+      - uses: msys2/setup-msys2@v2
         with:
           msystem: UCRT64
           update: true
@@ -75,97 +81,56 @@ jobs:
             mingw-w64-ucrt-x86_64-gtk3
             mingw-w64-ucrt-x86_64-espeak-ng
             make
-            curl
-
+            zip
       - name: Compile
-        run: make && cp polym.exe polym-windows-x86_64.exe
-
-      - name: Upload Windows artifact
-        uses: actions/upload-artifact@v4
+        run: make
+      - name: Package Windows (Standalone Bundle)
+        run: |
+          mkdir -p win_pkg/share/glib-2.0/schemas win_pkg/share/icons win_pkg/lib
+          cp polym.exe polym.png /ucrt64/bin/espeak-ng.exe /ucrt64/bin/gspawn-win64-helper*.exe win_pkg/
+          cp /ucrt64/bin/libespeak-ng*.dll win_pkg/ 2>/dev/null || true
+          for pass in 1 2; do
+            ldd win_pkg/*.exe win_pkg/*.dll 2>/dev/null | awk '/\/ucrt64\/bin\// {print $3}' | sort -u | xargs -r cp -f -t win_pkg/ || true
+          done
+          cp -r /ucrt64/share/espeak-ng-data win_pkg/share/ || true
+          cp /ucrt64/share/glib-2.0/schemas/*.xml win_pkg/share/glib-2.0/schemas/ 2>/dev/null || true
+          glib-compile-schemas win_pkg/share/glib-2.0/schemas/ || true
+          cp -r /ucrt64/lib/gdk-pixbuf-2.0 win_pkg/lib/ || true
+          find win_pkg/lib/gdk-pixbuf-2.0 -name "*.dll" -exec ldd {} + 2>/dev/null | awk '/\/ucrt64\/bin\// {print $3}' | sort -u | xargs -r cp -f -t win_pkg/ || true
+          cp -r /ucrt64/share/icons/Adwaita /ucrt64/share/icons/hicolor win_pkg/share/icons/ 2>/dev/null || true
+          (cd win_pkg && zip -r ../polym-windows-x86_64.zip .)
+      - uses: actions/upload-artifact@v7
         with:
-          name: polym-windows-x86_64
-          path: polym-windows-x86_64.exe
+          name: windows-x86_64
+          path: polym-windows-x86_64.zip
 
   build-macos:
-    name: Build macOS (Homebrew)
+    name: Build macOS
     runs-on: macos-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
+      - uses: actions/checkout@v6
       - name: Install dependencies
         run: brew install gtk+3 pkg-config espeak-ng
-
       - name: Compile
         run: make && cp polym polym-macos
-
-      - name: Upload macOS artifact
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
-          name: polym-macos
+          name: macos
           path: polym-macos
-
-  build-raspberry-pi:
-    name: Build Raspberry Pi (ARM64)
-    runs-on: ubuntu-24.04-arm
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Install dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y build-essential pkg-config libgtk-3-dev espeak-ng
-
-      - name: Compile
-        run: make && cp polym polym-raspberry-pi-arm64
-
-      - name: Build .deb package (arm64)
-        run: |
-          VERSION=${GITHUB_REF_NAME#v}
-          [[ "$VERSION" =~ ^[0-9] ]] || VERSION="1.0.0"
-          mkdir -p pkg/DEBIAN pkg/usr/bin pkg/usr/share/applications pkg/usr/share/pixmaps pkg/usr/share/icons/hicolor/256x256/apps
-          cp polym pkg/usr/bin/polym
-          chmod 755 pkg/usr/bin/polym
-          cp polym.png pkg/usr/share/pixmaps/polym.png
-          cp polym.png pkg/usr/share/icons/hicolor/256x256/apps/polym.png
-          cp polym.desktop pkg/usr/share/applications/polym.desktop
-          cat <<EOF > pkg/DEBIAN/control
-          Package: polym
-          Version: $VERSION
-          Section: sound
-          Priority: optional
-          Architecture: arm64
-          Depends: libgtk-3-0t64 | libgtk-3-0, espeak-ng
-          Maintainer: ptagliav
-          Description: Sample-accurate 4-track vocal polymetronome
-          EOF
-          dpkg-deb --root-owner-group --build pkg polym-raspberry-pi-arm64.deb
-
-      - name: Upload Raspberry Pi artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: polym-raspberry-pi-arm64
-          path: |
-            polym-raspberry-pi-arm64
-            polym-raspberry-pi-arm64.deb
 
   release:
     name: Create Release
-    needs: [build-linux, build-windows, build-macos, build-raspberry-pi]
+    needs: [build-linux, build-raspberry-pi, build-windows, build-macos]
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
-      - name: Scarica tutti gli artifacts compilati
-        uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v4
         with:
           path: artifacts
           merge-multiple: true
-
-      - name: Pubblica GitHub Release
-        uses: softprops/action-gh-release@v2
+      - uses: softprops/action-gh-release@v2
         with:
           files: artifacts/*
           generate_release_notes: true
