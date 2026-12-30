@@ -14,7 +14,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@v4
 
       - name: Install dependencies
         run: |
@@ -28,11 +28,11 @@ jobs:
         run: |
           VERSION=${GITHUB_REF_NAME#v}
           [[ "$VERSION" =~ ^[0-9] ]] || VERSION="1.0.0"
-          mkdir -p pkg/DEBIAN pkg/usr/bin pkg/usr/share/applications pkg/usr/share/pixmaps pkg/usr/share/icons/hicolor/48x48/apps
+          mkdir -p pkg/DEBIAN pkg/usr/bin pkg/usr/share/applications pkg/usr/share/pixmaps pkg/usr/share/icons/hicolor/256x256/apps
           cp polym pkg/usr/bin/polym
           chmod 755 pkg/usr/bin/polym
           cp polym.png pkg/usr/share/pixmaps/polym.png
-          cp polym.png pkg/usr/share/icons/hicolor/48x48/apps/polym.png
+          cp polym.png pkg/usr/share/icons/hicolor/256x256/apps/polym.png
           cp polym.desktop pkg/usr/share/applications/polym.desktop
           cat <<EOF > pkg/DEBIAN/control
           Package: polym
@@ -47,7 +47,7 @@ jobs:
           dpkg-deb --root-owner-group --build pkg polym-linux-amd64.deb
 
       - name: Upload Linux artifact
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@v4
         with:
           name: polym-linux-x86_64
           path: |
@@ -62,7 +62,7 @@ jobs:
         shell: msys2 {0}
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@v4
 
       - name: Setup MSYS2
         uses: msys2/setup-msys2@v2
@@ -81,7 +81,7 @@ jobs:
         run: make && cp polym.exe polym-windows-x86_64.exe
 
       - name: Upload Windows artifact
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@v4
         with:
           name: polym-windows-x86_64
           path: polym-windows-x86_64.exe
@@ -91,7 +91,7 @@ jobs:
     runs-on: macos-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@v4
 
       - name: Install dependencies
         run: brew install gtk+3 pkg-config espeak-ng
@@ -100,7 +100,7 @@ jobs:
         run: make && cp polym polym-macos
 
       - name: Upload macOS artifact
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@v4
         with:
           name: polym-macos
           path: polym-macos
@@ -110,7 +110,7 @@ jobs:
     runs-on: ubuntu-24.04-arm
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@v4
 
       - name: Install dependencies
         run: |
@@ -124,11 +124,11 @@ jobs:
         run: |
           VERSION=${GITHUB_REF_NAME#v}
           [[ "$VERSION" =~ ^[0-9] ]] || VERSION="1.0.0"
-          mkdir -p pkg/DEBIAN pkg/usr/bin pkg/usr/share/applications pkg/usr/share/pixmaps pkg/usr/share/icons/hicolor/48x48/apps
+          mkdir -p pkg/DEBIAN pkg/usr/bin pkg/usr/share/applications pkg/usr/share/pixmaps pkg/usr/share/icons/hicolor/256x256/apps
           cp polym pkg/usr/bin/polym
           chmod 755 pkg/usr/bin/polym
           cp polym.png pkg/usr/share/pixmaps/polym.png
-          cp polym.png pkg/usr/share/icons/hicolor/48x48/apps/polym.png
+          cp polym.png pkg/usr/share/icons/hicolor/256x256/apps/polym.png
           cp polym.desktop pkg/usr/share/applications/polym.desktop
           cat <<EOF > pkg/DEBIAN/control
           Package: polym
@@ -143,7 +143,7 @@ jobs:
           dpkg-deb --root-owner-group --build pkg polym-raspberry-pi-arm64.deb
 
       - name: Upload Raspberry Pi artifact
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@v4
         with:
           name: polym-raspberry-pi-arm64
           path: |
@@ -159,13 +159,14 @@ jobs:
       contents: write
     steps:
       - name: Scarica tutti gli artifacts compilati
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@v4
         with:
           path: artifacts
+          merge-multiple: true
 
       - name: Pubblica GitHub Release
-        uses: softprops/action-gh-release@v3
+        uses: softprops/action-gh-release@v2
         with:
-          files: artifacts/**/*
+          files: artifacts/*
           generate_release_notes: true
 

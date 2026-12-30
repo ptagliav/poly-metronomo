@@ -1,5 +1,6 @@
 *.o
+.clang-format
 polym
 polym.exe
-aggiusta-identazione.sh
-.clang-format
+NOTE.txt
+butta*
