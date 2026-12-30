@@ -558,7 +558,7 @@ class MainActivity : AppCompatActivity() {
             layoutParams = LinearLayout.LayoutParams(dp(135), dp(40)).apply {
                 setMargins(dp(8), 0, 0, 0)
             }
-            val adapter = object : ArrayAdapter(
+            val adapter = object : ArrayAdapter<String>(
                 this@MainActivity,
                 android.R.layout.simple_spinner_item,
                 soundNames
@@ -581,13 +581,13 @@ class MainActivity : AppCompatActivity() {
             this.adapter = adapter
             setSelection(trackSounds[track])
             onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
-                override fun onItemSelected(p: AdapterView<>?, v: View?, pos: Int, id: Long) {
+                override fun onItemSelected(p: AdapterView<*>?, v: View?, pos: Int, id: Long) {
                     if (trackSounds[track] != pos) {
                         trackSounds[track] = pos
                         syncTrack(track)
                     }
                 }
-                override fun onNothingSelected(p: AdapterView<>?) {}
+                override fun onNothingSelected(p: AdapterView<*>?) {}
             }
         }
         row1.addView(cb)
