@@ -3,13 +3,15 @@ project("polym" C)
 
 set(CMAKE_C_STANDARD 11)
 
+get_filename_component(ROOT_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../../../../.." ABSOLUTE)
+
 add_library(polym SHARED
     jni_bridge.c
-    ../../../../audio.c
+    ${ROOT_DIR}/audio.c
 )
 
 target_include_directories(polym PRIVATE
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../../../
+    ${ROOT_DIR}
 )
 
 find_library(log-lib log)

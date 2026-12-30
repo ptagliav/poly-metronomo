@@ -1,4 +1,4 @@
-#include "../../../../app.h"
+#include "app.h"
 #include <jni.h>
 #include <math.h>
 #include <stdlib.h>
