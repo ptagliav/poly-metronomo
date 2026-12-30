@@ -14,7 +14,8 @@ static const double TRACK_COLORS[NUM_TRACKS][3] = {{0.90, 0.30, 0.30},
 
 int main(int argc, char **argv) {
 
-  C #ifdef _WIN32 _putenv("GDK_BACKEND=win32");
+#ifdef _WIN32
+  _putenv("GDK_BACKEND=win32");
   char exe_path[MAX_PATH];
   if (GetModuleFileNameA(NULL, exe_path, MAX_PATH)) {
     char *last_slash = strrchr(exe_path, '\\');
