@@ -22,15 +22,28 @@ jobs:
         run: |
           yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses >/dev/null || true
           $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "ndk;27.2.12479018" "cmake;3.22.1" "platforms;android-35" "build-tools;35.0.0"
-      - name: Build Android APK
+      - name: Build Signed Android Release (AAB + APK)
+        env:
+          PLAY_KEYSTORE_BASE64: ${{ secrets.PLAY_KEYSTORE_BASE64 }}
+          PLAY_KEYSTORE_PASS: ${{ secrets.PLAY_KEYSTORE_PASS }}
+          PLAY_KEY_ALIAS: ${{ secrets.PLAY_KEY_ALIAS }}
+          PLAY_KEY_PASS: ${{ secrets.PLAY_KEY_PASS }}
         run: |
           cd android
-          gradle assembleRelease
+          if [ -n "$PLAY_KEYSTORE_BASE64" ]; then
+            echo "$PLAY_KEYSTORE_BASE64" | base64 -d > /tmp/upload-keystore.jks
+            export PLAY_KEYSTORE_PATH=/tmp/upload-keystore.jks
+          fi
+          gradle bundleRelease assembleRelease
+          cp app/build/outputs/bundle/release/app-release.aab ../polym-play-store.aab
           cp app/build/outputs/apk/release/app-release.apk ../polym-android.apk
+          rm -f /tmp/upload-keystore.jks
       - uses: actions/upload-artifact@v7
         with:
           name: android-apk
-          path: polym-android.apk
+          path: |
+            polym-android.apk
+            polym-play-store.aab
 
   build-linux:
     name: Build Linux (x86_64)

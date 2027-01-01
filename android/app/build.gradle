@@ -11,8 +11,8 @@ android {
         applicationId "com.ptagliav.polym"
         minSdk 26
         targetSdk 35
-        versionCode 9
-        versionName "1.2.8"
+        versionCode 10
+        versionName "1.2.9"
 
         ndk {
             abiFilters 'arm64-v8a', 'armeabi-v7a', 'x86_64'
@@ -31,10 +31,27 @@ android {
         }
     }
 
+    signingConfigs {
+        release {
+            def ksPath = System.getenv("PLAY_KEYSTORE_PATH")
+            if (ksPath != null && !ksPath.isEmpty() && file(ksPath).exists()) {
+                storeFile file(ksPath)
+                storePassword System.getenv("PLAY_KEYSTORE_PASS")
+                keyAlias System.getenv("PLAY_KEY_ALIAS")
+                keyPassword System.getenv("PLAY_KEY_PASS")
+            }
+        }
+    }
+
     buildTypes {
         release {
             minifyEnabled false
-            signingConfig signingConfigs.debug
+            def ksPath = System.getenv("PLAY_KEYSTORE_PATH")
+            if (ksPath != null && !ksPath.isEmpty() && file(ksPath).exists()) {
+                signingConfig signingConfigs.release
+            } else {
+                signingConfig signingConfigs.debug
+            }
         }
     }
 
